@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Server</title>
+  
+  <!-- 1. Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 2. Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  
+  <!-- 3. Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- 4. Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+</head>
+<body class="bg-gray-100 text-gray-900">
+
+  <div class="flex h-screen overflow-hidden">
+    
+    <!-- Sidebar: Root Folders (Now a slide-out on mobile) -->
+    <nav id="sidebar" class="w-64 bg-white border-r border-gray-200 flex flex-col fixed md:static z-20 inset-y-0 left-0 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+      <div class="px-5 py-4 border-b border-gray-200 flex items-center gap-2">
+        <i data-lucide="server" class="text-blue-600"></i>
+        <h1 class="text-lg font-bold text-gray-900">File Server</h1>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <p class="px-5 pt-4 pb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">Folders</p>
+        <ul id="root-folder-list" class="px-2">
+          <li class="p-3 text-sm text-gray-500">Loading...</li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      
+      <!-- Header: Breadcrumbs & Actions -->
+      <header class="bg-white border-b border-gray-200 p-4 flex flex-col gap-4">
+        
+        <!-- Action Buttons Area -->
+        <div class="flex-shrink-0 w-full">
+          <!-- Standard Action Buttons -->
+          <div id="header-actions" class="flex items-center gap-2 flex-wrap">
+            <button id="paste-btn" title="Paste" class="flex items-center gap-2 px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+              <span>Paste</span>
+            </button>
+            <button id="select-mode-btn" title="Select Items" class="flex items-center gap-2 px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+              <span>Select</span>
+            </button>
+            <button id="show-create-folder-btn" title="Create New Folder" class="flex items-center gap-2 px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="folder-plus" class="w-4 h-4"></i>
+              <span>Create Folder</span>
+            </button>
+            <button id="show-upload-btn" title="Upload File" class="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg shadow-sm text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Upload File</span>
+            </button>
+          </div>
+          
+          <!-- Batch Action Bar (Hidden by default) -->
+          <div id="batch-action-bar" class="hidden flex-1 md:flex items-center justify-between">
+            <span id="selection-count" class="text-sm font-medium text-gray-700"></span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="batch-copy-btn" title="Copy" class="flex items-center gap-2 px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50">
+                <i data-lucide="copy" class="w-4 h-4"></i> <span>Copy</span>
+              </button>
+              <button id="batch-cut-btn" title="Cut" class="flex items-center gap-2 px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50">
+                <i data-lucide="scissors" class="w-4 h-4"></i> <span>Cut</span>
+              </button>
+              <button id="batch-download-btn" title="Download as Zip" class="flex items-center gap-2 px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50">
+                <i data-lucide="archive" class="w-4 h-4"></i> <span>Zip & Download</span>
+              </button>
+              <button id="batch-delete-btn" title="Delete" class="flex items-center gap-2 px-3 py-2 bg-red-600 text-white rounded-lg shadow-sm text-sm font-medium hover:bg-red-700">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> <span>Delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Top Row (Mobile) / Left Side (Desktop) -->
+        <div class="flex items-center justify-between md:justify-start md:gap-4">
+          <!-- Mobile Menu Toggle -->
+          <button id="menu-toggle-btn" class="md:hidden p-1.5 text-gray-600 hover:bg-gray-100 rounded-md">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          
+          <!-- Breadcrumbs -->
+          <div id="breadcrumb-nav" class="flex items-center gap-2 text-sm overflow-hidden min-w-0">
+            <span class="text-gray-500 font-medium truncate">Select a folder to start</span>
+          </div>
+          
+          <!-- Spacer for mobile -->
+          <div class="w-8 md:hidden"></div>
+        </div>
+        
+      </header>
+
+      <!-- File List -->
+      <div id="file-list-container" class="flex-1 overflow-y-auto p-4 md:p-6" tabindex="-1">
+        <ul id="file-list" class="space-y-2">
+          <!-- File items will be injected here by JS -->
+          <li id="file-list-placeholder" class="text-center text-gray-500 pt-16">
+            <i data-lucide="folder-open" class="w-16 h-16 mx-auto text-gray-300"></i>
+            <p class="mt-2">Select a root folder from the sidebar to browse files.</p>
+            <p class="mt-2 text-sm">You can also drag and drop files here to upload.</p>
+          </li>
+        </ul>
+      </div>
+    </main>
+  </div>
+  
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" class="md:hidden fixed inset-0 bg-black bg-opacity-50 z-10 hidden"></div>
+
+  <!-- Modals -->
+
+  <!-- Upload File Modal -->
+  <div id="upload-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg">
+      <div class="flex justify-between items-center p-5 border-b">
+        <h3 class="text-lg font-medium">Upload Files</h3>
+        <button id="close-upload-modal" class="text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="upload-form" class="p-5 space-y-4">
+        <div>
+          <label for="file-upload-input" class="block text-sm font-medium text-gray-700 mb-1">Files</label>
+          <input id="file-upload-input" name="files" type="file" multiple required class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none file:border-0 file:bg-gray-100 file:text-gray-700 file:font-medium file:mr-3 file:py-2 file:px-4 hover:file:bg-gray-200">
+          <p class="mt-1 text-xs text-gray-500">Select one or more files to upload.</p>
+        </div>
+        <div class="flex justify-end gap-3 pt-4">
+          <button type="button" id="cancel-upload-btn" class="px-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-blue-700 flex items-center gap-2">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Upload</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Upload Progress Modal -->
+  <div id="upload-progress-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6">
+      <h3 class="text-lg font-medium text-center">Uploading Files...</h3>
+      <div classs="space-y-2 mt-4">
+        <div id="upload-progress-text" class="text-sm font-medium text-gray-700 text-center">Initializing...</div>
+        <div class="w-full bg-gray-200 rounded-full h-2.5">
+          <div id="upload-progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Folder Modal -->
+  <div id="create-folder-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg">
+      <div class="flex justify-between items-center p-5 border-b">
+        <h3 class="text-lg font-medium">Create New Folder</h3>
+        <button id="close-create-folder-modal" class="text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="create-folder-form" class="p-5 space-y-4">
+        <div>
+          <label for="folder-name-input" class="block text-sm font-medium text-gray-700 mb-1">Folder Name</label>
+          <input id="folder-name-input" type="text" required placeholder="New Folder" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+        </div>
+        <div class="flex justify-end gap-3 pt-4">
+          <button type="button" id="cancel-create-folder-btn" class="px-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-blue-700 flex items-center gap-2">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+            <span>Create</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="preview-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-6xl h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center p-4 border-b">
+        <h3 id="preview-title" class="text-lg font-medium truncate pr-4">Preview</h3>
+        <div class="flex items-center gap-2">
+          <a id="preview-download-btn" href="#" download class="p-2 text-gray-500 hover:bg-gray-100 rounded-full" title="Download">
+             <i data-lucide="download" class="w-5 h-5"></i>
+          </a>
+          <button id="close-preview-modal" class="p-2 text-gray-500 hover:bg-gray-100 rounded-full" title="Close">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="preview-content" class="flex-1 p-4 overflow-auto bg-gray-50 flex items-center justify-center">
+        <!-- Content (img, pre, iframe) will be injected here -->
+      </div>
+    </div>
+  </div>
+  
+  <!-- Properties Modal -->
+  <div id="properties-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg">
+      <div class="flex justify-between items-center p-5 border-b">
+        <h3 class="text-lg font-medium">Properties</h3>
+        <button id="close-properties-modal" class="text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5">
+        <table class="w-full text-sm">
+          <tbody class="divide-y divide-gray-200">
+            <tr><td class="py-2.5 font-medium text-gray-500 w-1/3">Name</td><td id="prop-name" class="py-2.5 text-gray-900 font-medium truncate"></td></tr>
+            <tr><td class="py-2.5 font-medium text-gray-500">Type</td><td id="prop-type" class="py-2.5 text-gray-900"></td></tr>
+            <tr id="prop-size-row"><td class="py-2.5 font-medium text-gray-500">Size</td><td id="prop-size" class="py-2.5 text-gray-900"></td></tr>
+            <tr id="prop-items-row"><td class="py-2.5 font-medium text-gray-500">Contains</td><td id="prop-items" class="py-2.5 text-gray-900"></td></tr>
+            <tr><td class="py-2.5 font-medium text-gray-500">Path</td><td id="prop-path" class="py-2.5 text-gray-900 break-all"></td></tr>
+            <tr><td class="py-2.5 font-medium text-gray-500">Modified</td><td id="prop-modified" class="py-2.5 text-gray-900"></td></tr>
+            <tr><td class="py-2.5 font-medium text-gray-500">Created</td><td id="prop-created" class="py-2.5 text-gray-900"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Global Loading Spinner -->
+  <div id="loading-overlay" class="fixed inset-0 bg-white bg-opacity-75 flex items-center justify-center hidden z-50">
+    <div class="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden">
+    <div id="toast-content" class="fixed bottom-5 right-5 flex items-center w-full max-w-xs p-4 text-gray-500 bg-white rounded-lg shadow-lg" role="alert">
+      <div id="toast-icon" class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8 text-green-500 bg-green-100 rounded-lg">
+        <i data-lucide="check" class="w-5 h-5"></i>
+      </div>
+      <div id="toast-message" class="ml-3 text-sm font-normal">Item processed.</div>
+      <button type="button" id="toast-close" class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex h-8 w-8" aria-label="Close">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Context Menu (Right-click) -->
+  <div id="context-menu" class="hidden fixed bg-white rounded-md shadow-lg border border-gray-200 p-2 z-50">
+    <!-- Context menu items will be injected here -->
+  </div>
+
+
+  <!-- Main Application Script -->
+  <script src="script.js" defer></script>
+
+</body>
+</html>
